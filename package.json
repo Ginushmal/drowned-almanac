@@ -1,0 +1,31 @@
+{
+  "name": "drowned-almanac",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Drowned Almanac — a living copperplate sea chart that remembers you.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5188",
+    "build": "tsc --noEmit && vite build && node scripts/build-standalone.mjs",
+    "standalone": "node scripts/build-standalone.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4188",
+    "gallery": "node scripts/gallery.mjs",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "verify": "npm run build && npm test && playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
