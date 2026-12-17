@@ -133,6 +133,37 @@ Measurements were taken with the bundled Vitest/Playwright tooling and a tempora
 - **Software renderer caveat:** Playwright's default headless mode (SwiftShader) runs Canvas 2D on the CPU. It is deliberately used for the e2e suite because it keeps frame/timer scheduling deterministic; its frame rate is not representative of a GPU browser. An optional new-headless GPU channel was tried and showed a Chromium-side frame-production stall on the 12-found page, which is why the suite pins default headless.
 - **Allocation discipline:** site lookups, found/hidden caches, glow sprites and backdrops are cached; the constellation line draw is a single stroke per pass; the quiet backdrop (background + ambient ghost + vignette) is one pre-baked blit.
 
+## GitHub Pages deployment
+
+| Item | Value |
+| --- | --- |
+| Repository | `https://github.com/Ginushmal/drowned-almanac` (public) |
+| Live site | `https://ginushmal.github.io/drowned-almanac/` |
+| Pages build type | `workflow` (HTTPS enforced) |
+| Workflow | `.github/workflows/deploy.yml` — push to `main` or manual dispatch |
+| Actions used | `actions/checkout@v7`, `actions/setup-node@v7` (Node 24), `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5` |
+| First run | [`49990786483`](https://github.com/Ginushmal/drowned-almanac/actions/runs/49990786483) — **success**; Build chart 13 s, Deploy to Pages 15 s |
+
+Live verification (after the first deployment completed):
+
+```
+GET https://ginushmal.github.io/drowned-almanac/
+HTTP 200 · 2342 bytes · title "The Drowned Almanac"
+
+Browser smoke test on the deployed URL (?chart=lumen7, 1280×800):
+  boot:      seed=lumen7, found=[], canvas 1280×800, Fraunces + JetBrains Mono loaded
+  hold:      found=[0], audioState=running, finding card title "The First Lullaby"
+  proof:     theme=proof, button reads "Night"
+  offline file on Pages:
+             GET /drowned-almanac/The%20Drowned%20Almanac.html → HTTP 200, 1,238,989 bytes
+  console/page errors/request failures: []
+
+GitHub Pages API:
+  {"build_type":"workflow","html_url":"https://ginushmal.github.io/drowned-almanac/","https_enforced":true}
+```
+
+The production `dist/` built by the workflow contains the hashed static assets, local fonts and both `index.html` and `The Drowned Almanac.html` (the standalone file is copied into `dist/` by `scripts/build-standalone.mjs`). Relative `./assets/...` URLs resolve correctly under the `/drowned-almanac/` repository subpath. No secrets or environment variables are required.
+
 ## Multi-agent design swarm
 
 Five Paseo agents running `opencode/opencode-go/deepseek-v4.1-flash` with high thinking contributed during design (all completed before the harness restart mid-session):
